@@ -1,0 +1,21 @@
+# Build & generated simulation outputs
+build/
+install/
+log/
+results/
+*.o
+*.a
+*.so
+*.pyc
+__pycache__/
+
+# Local environments & IDE metadata
+.venv/
+.cache/
+.vscode/
+.agents/
+*.swp
+*~
+.DS_Store
+*.pdf
+

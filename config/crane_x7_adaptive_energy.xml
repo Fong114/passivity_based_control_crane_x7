@@ -1,0 +1,120 @@
+<mujoco model="crane_x7_adaptive_energy">
+  <compiler angle="radian" meshdir="meshes" autolimits="true"/>
+
+  <option timestep="0.001" integrator="implicit" gravity="0 0 -9.81">
+    <flag energy="enable"/>
+  </option>
+
+  <visual>
+    <quality shadowsize="1024" offsamples="2"/>
+    <map force="0.1" zfar="30"/>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.6 0.6 0.6" specular="0.1 0.1 0.1"/>
+  </visual>
+
+  <default>
+    <joint armature="0.01" damping="0.05"/>
+    <geom friction="1 0.5 0.5"/>
+  </default>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".3 .5 .7" rgb2="0 0 0" width="32" height="512"/>
+    <texture name="grid" type="2d" builtin="checker" width="512" height="512" rgb1="0.1 0.2 0.3" rgb2="0.2 0.3 0.4"/>
+    <material name="grid" texture="grid" texrepeat="256 256" reflectance="0.0"/>
+    <!-- Mesh Visual -->
+    <mesh name="mounting_plate_v" file="visual/mounting_plate.stl"/>
+    <mesh name="base_fixed_part_v" file="visual/base_fixed_part.stl"/>
+    <mesh name="base_revolute_part_v" file="visual/base_revolute_part.stl"/>
+    <mesh name="rotating_link_1_v" file="visual/rotating_link_type_1_fixed_part.stl"/>
+    <mesh name="rotating_link_1_rev_v" file="visual/rotating_link_type_1_revolute_part.stl"/>
+    <mesh name="rotating_link_2_v" file="visual/rotating_link_type_2_fixed_part.stl"/>
+    <mesh name="rotating_link_2_rev_v" file="visual/rotating_link_type_2_revolute_part.stl"/>
+    <mesh name="wrist_v" file="visual/wrist.stl"/>
+    <mesh name="gripper_actuator_v" file="visual/wide_two_finger_gripper_actuator.stl"/>
+    <mesh name="gripper_finger_a_v" file="visual/wide_two_finger_gripper_finger_a.stl"/>
+    <mesh name="gripper_finger_b_v" file="visual/wide_two_finger_gripper_finger_b.stl"/>
+  </asset>
+
+  <worldbody>
+    <light name="top" pos="0 0 3" diffuse=".6 .6 .6" castshadow="false" directional="true"/>
+    <geom name="floor" type="plane" size="100 100 0.1" material="grid"/>
+
+    <geom type="mesh" mesh="mounting_plate_v" rgba="0.2 0.2 0.2 1" contype="0" conaffinity="0"/>
+    <body name="crane_x7_mounting_plate_link" pos="0 0 0">
+      <geom type="mesh" mesh="mounting_plate_v" rgba="0.2 0.2 0.2 1" contype="0" conaffinity="0"/>
+
+      <body name="crane_x7_shoulder_fixed_part_link" pos="0 0 0.005">
+        <inertial pos="-0.00673 -0.000001 0.0179" mass="0.388" diaginertia="0.000325 0.000483 0.000586"/>
+        <geom type="mesh" mesh="base_fixed_part_v" rgba="1 0.3 0.3 1"/>
+
+        <!-- Joint 1: Pan (ACTIVE) -->
+        <body name="crane_x7_shoulder_revolute_part_link" pos="0 0 0.036">
+          <inertial pos="0.000243 -0.000105 0.047" mass="0.253" diaginertia="0.000179 0.000176 0.0000896"/>
+          <joint name="crane_x7_shoulder_fixed_part_pan_joint" type="hinge" pos="0 0 0" axis="0 0 1"/>
+          <geom type="mesh" mesh="base_revolute_part_v" euler="0 0 3.14159" rgba="0.95 0.95 0.95 1" contype="0" conaffinity="0"/>
+          <geom type="cylinder" size="0.0334 0.01475" pos="0 0 0.0296" rgba="0.95 0.95 0.95 1" contype="0" conaffinity="0"/>
+
+          <!-- Joint 2: Tilt (LOCKED at -90 deg = +pi/2 rad around Y) -->
+          <body name="crane_x7_upper_arm_fixed_part_link" pos="0 0 0.064" euler="0 1.57079632679 0">
+            <inertial pos="0.000031 0.000019 0.0342" mass="0.136" diaginertia="0.000168 0.0000962 0.000134"/>
+            <geom type="mesh" mesh="rotating_link_1_v" euler="1.5708 0 0" rgba="0.95 0.95 0.95 1" contype="0" conaffinity="0"/>
+
+            <!-- Joint 3: Twist (LOCKED at -90 deg = -pi/2 rad around Z) -->
+            <body name="crane_x7_upper_arm_revolute_part_link" pos="0 0 0.065" euler="0 0 -1.57079632679">
+              <inertial pos="-0.0137 -0.000081 0.0952" mass="0.321" diaginertia="0.00182 0.00188 0.000159"/>
+              <geom type="mesh" mesh="rotating_link_1_rev_v" rgba="0.95 0.95 0.95 1"/>
+
+              <!-- Joint 4: Rotate (ACTIVE) -->
+              <body name="crane_x7_lower_arm_fixed_part_link" pos="0 0 0.185">
+                <inertial pos="-0.00939 0.000064 0.0804" mass="0.222" diaginertia="0.000489 0.000114 0.000503"/>
+                <joint name="crane_x7_upper_arm_revolute_part_rotate_joint" type="hinge" pos="0 0 0" axis="0 -1 0" range="-2.77507 0.00001745"/>
+                <geom type="mesh" mesh="rotating_link_2_v" euler="1.5708 0 0" rgba="0.95 0.95 0.95 1"/>
+
+                <!-- Joint 5: Lower Arm (LOCKED at 0) -->
+                <body name="crane_x7_lower_arm_revolute_part_link" pos="0 0 0.121">
+                  <inertial pos="-0.000084 0.000462 0.0637" mass="0.207" diaginertia="0.00029 0.000257 0.0000875"/>
+                  <geom type="mesh" mesh="rotating_link_2_rev_v" rgba="0.95 0.95 0.95 1"/>
+
+                  <!-- Joint 6: Wrist Pitch (ACTIVE) -->
+                  <body name="crane_x7_wrist_link" pos="0 0 0.129">
+                    <inertial pos="0.0061 0.000826 -0.00355" mass="0.14" diaginertia="0.0000401 0.0000613 0.0000735"/>
+                    <joint name="crane_x7_lower_arm_revolute_part_joint" type="hinge" pos="0 0 0" axis="0 -1 0" range="-1.570796 1.570796"/>
+                    <geom type="mesh" mesh="wrist_v" euler="1.5708 0 0" rgba="0.95 0.95 0.95 1"/>
+
+                    <!-- Joint 7: Wrist Roll (LOCKED at 0) -->
+                    <body name="crane_x7_gripper_base_link" pos="0 0 0.019">
+                      <inertial pos="0.000108 -0.00103 0.0208" mass="0.121" diaginertia="0.000032 0.0000414 0.0000429"/>
+                      <geom type="mesh" mesh="gripper_actuator_v" rgba="1 0.3 0.3 1"/>
+
+                      <!-- Gripper (LOCKED) -->
+                      <body name="crane_x7_gripper_finger_a_link" pos="-0.012 0 0.024">
+                        <inertial pos="-0.00265 0.00354 0.0269" mass="0.0158" diaginertia="0.0000101 0.00000495 0.00000624"/>
+                        <geom type="mesh" mesh="gripper_finger_a_v" euler="1.5708 0 0" rgba="1 0.3 0.3 1"/>
+                      </body>
+
+                      <body name="crane_x7_gripper_finger_b_link" pos="0.012 0 0.024">
+                        <inertial pos="0.00301 0.00285 0.0309" mass="0.0139" diaginertia="0.00000748 0.00000409 0.00000437"/>
+                        <geom type="mesh" mesh="gripper_finger_b_v" euler="1.5708 0 0" rgba="1 0.3 0.3 1"/>
+                      </body>
+
+                      <site name="end_effector" pos="0 0 0.05" size="0.01" rgba="0 1 0 1"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- Torque-mode actuators for Adaptive Energy controller (Manufacturer Specs: J1=10Nm, J4=4Nm, J6=4Nm) -->
+  <actuator>
+    <motor name="act_j1" joint="crane_x7_shoulder_fixed_part_pan_joint"
+           gear="1" ctrllimited="true" ctrlrange="-10.0 10.0"/>
+    <motor name="act_j4" joint="crane_x7_upper_arm_revolute_part_rotate_joint"
+           gear="1" ctrllimited="true" ctrlrange="-4.0 4.0"/>
+    <motor name="act_j6" joint="crane_x7_lower_arm_revolute_part_joint"
+           gear="1" ctrllimited="true" ctrlrange="-4.0 4.0"/>
+  </actuator>
+</mujoco>
