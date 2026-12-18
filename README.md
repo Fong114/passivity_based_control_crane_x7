@@ -78,18 +78,6 @@ cmake --build build -j$(nproc)
 python3 scripts/plot_sim_results.py
 ```
 
-## Simulation Summary
-
-Running 5 cycles (33 s) at 200 Hz control / 1000 Hz physics with quantized encoder feedback, alpha-beta velocity estimation, joint friction, communication delay, and two smooth 5 N planar pHRI disturbance pulses:
-
-| Metric | Value |
-| --- | --- |
-| Tracking RMSE | `19.07 mm` |
-| Peak compliant deflection (5 N push) | `125.58 mm` (with automatic recovery) |
-| Energy tank $E_2$ range | `[1.250, 2.224] J` (bounded within `[1.0, 3.0] J`) |
-
-Run `python3 scripts/plot_sim_results.py` after the batch simulation to generate all publication figures (`tank_energy_and_K.png`, `power_flow.png`, `tracking_control_gains.png`, `adaptive_energy_results_overview.png`, and `adaptive_energy_trajectory_xy.png`) locally in `results/`.
-
 ## ROS 2 Hardware Integration
 
 The `ros2/` package (`crane_x7_adaptive_energy_ros2`) provides the hardware bringup launch files, `ros2_control` 2-DOF effort configuration, communication monitor (`test_robot_comm.py`), and C++ real-robot controller nodes (`energy_based_controller`, `varying_admittance_controller`).
